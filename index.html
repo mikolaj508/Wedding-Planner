@@ -3,7 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Domi & Miki Wedding ♥</title>
+    <title>D&M Wedding ♥</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;1,600&family=Poppins:wght@300;400;500&display=swap" rel="stylesheet">
     <style>
         :root {
@@ -36,9 +37,20 @@
             z-index: 100;
         }
 
-        header h1 { font-family: 'Playfair Display', serif; margin: 0; color: var(--primary); font-size: 22px; }
+        header h1 {
+            font-family: 'Playfair Display', serif;
+            margin: 0;
+            color: var(--primary);
+            font-size: 22px;
+        }
 
-        .main-container { display: flex; flex: 1; overflow: hidden; padding: 15px; gap: 15px; }
+        .main-container {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+            padding: 15px;
+            gap: 15px;
+        }
 
         #toolbar {
             width: 260px;
@@ -49,17 +61,30 @@
             display: flex;
             flex-direction: column;
             gap: 15px;
+            overflow-y: auto;
+        }
+
+        #sala-wrapper {
+            flex: 1;
+            background: #f9f9f9;
+            border-radius: 12px;
+            border: 1px solid #ddd;
+            overflow: auto;
+            position: relative;
         }
 
         #sala { 
-            flex: 1; 
-            background: #f9f9f9;
+            width: 1400px; 
+            height: 2000px; 
             background-image: radial-gradient(#d1d1d1 1px, transparent 1px);
-            background-size: 20px 20px; 
-            border-radius: 12px;
-            border: 1px solid #ddd;
+            background-size: 30px 30px; 
             position: relative; 
-            overflow: hidden;
+            background-color: #f9f9f9;
+        }
+
+        .pdf-mode .btn-del,
+        .pdf-mode .reset-btn {
+            display: none !important;
         }
 
         #panel-gosci { 
@@ -72,11 +97,45 @@
             flex-direction: column;
         }
 
-        .input-group { display: flex; flex-direction: column; gap: 8px; }
-        input { padding: 10px; border: 1px solid #ddd; border-radius: 6px; font-family: inherit; }
-        button { padding: 10px; cursor: pointer; background: var(--primary); color: white; border: none; border-radius: 6px; transition: 0.2s; font-family: inherit; }
-        button:hover { opacity: 0.9; }
-        button.alt { background: var(--secondary); color: var(--dark); border: 1px solid var(--primary); font-size: 13px; }
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        input {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-family: inherit;
+        }
+
+        button {
+            padding: 10px;
+            cursor: pointer;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            transition: 0.2s;
+            font-family: inherit;
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+
+        button.alt {
+            background: var(--secondary);
+            color: var(--dark);
+            border: 1px solid var(--primary);
+            font-size: 13px;
+        }
+
+        .pdf-btn {
+            background: #27ae60;
+            margin-top: 5px;
+        }
 
         .summary-container {
             display: grid;
@@ -91,105 +150,210 @@
             border-radius: 8px;
             text-align: center;
         }
-        .summary-count { font-size: 18px; font-weight: bold; color: var(--dark); }
-        .summary-label { font-size: 9px; color: var(--primary); text-transform: uppercase; font-weight: 700; }
+
+        .summary-count {
+            font-size: 18px;
+            font-weight: bold;
+            color: var(--dark);
+        }
+
+        .summary-label {
+            font-size: 9px;
+            color: var(--primary);
+            text-transform: uppercase;
+            font-weight: 700;
+        }
 
         .stół { 
             position: absolute; 
-            background: var(--white); 
             box-shadow: var(--shadow);
             padding: 15px;
             cursor: move;
             user-select: none;
             z-index: 10;
+            background: rgba(255, 255, 255, 0.9);
         }
 
-        .stół-prezydencki { border-top: 5px solid var(--primary); border-radius: 8px; width: 250px; min-height: 100px; }
-        .stół-prezydencki::before {
-            content: "Para Młoda";
-            position: absolute;
-            top: 50%; left: 50%; transform: translate(-50%, -50%);
-            font-size: 30px; font-weight: 700; color: rgba(0,0,0,0.05);
-            z-index: -1; font-family: 'Playfair Display', serif; white-space: nowrap; pointer-events: none;
+        .stół-prezydencki {
+            border-top: 5px solid var(--primary);
+            border-radius: 8px;
+            width: 450px;
+            min-height: 120px;
         }
 
         .stół-okrągły { 
-            border-radius: 50%; width: 180px; height: 180px; 
-            border: 2px solid #e0e0e0; display: flex; flex-direction: column;
-            align-items: center; justify-content: center; overflow: visible;
-        }
-        .stół-okrągły::before {
-            content: attr(data-number);
-            position: absolute;
-            top: 45%; left: 50%; transform: translate(-50%, -50%);
-            font-size: 80px; font-weight: 700; color: rgba(0,0,0,0.05);
-            z-index: -1; font-family: 'Playfair Display', serif;
+            width: 240px;
+            height: 240px;
+            border: 2px solid #e0e0e0;
+            border-radius: 50%;
+            padding: 0;
+            overflow: visible;
+            background: rgba(255, 255, 255, 0.95);
         }
 
-        .stół-header { display: flex; justify-content: center; align-items: center; width: 100%; position: relative; min-height: 20px; }
-        .stół-title { display: none; }
+        .stół-okrągły .miejsce-kontener {
+            position: relative;
+            width: 100%;
+            height: 100%;
+        }
 
         .btn-del { 
-            color: var(--danger); cursor: pointer; font-weight: bold; font-size: 14px; 
-            border: none !important; background: white !important;
-            position: absolute; top: -15px; right: -10px;
-            border-radius: 50%; width: 24px; height: 24px;
+            color: var(--danger);
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 14px; 
+            border: 1px solid #eee !important;
+            background: white !important;
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
             box-shadow: 0 2px 5px rgba(0,0,0,0.2);
-            display: grid !important; place-items: center !important;
-            padding: 0 !important; margin: 0 !important; line-height: 1 !important; z-index: 20;
+            display: grid !important;
+            place-items: center !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            z-index: 30;
+            line-height: 1;
         }
 
-        .miejsce { 
-            width: 90%; min-height: 40px; display: flex; 
-            flex-wrap: wrap; gap: 4px; justify-content: center; z-index: 2;
+        .krzesło {
+            position: absolute;
+            width: 45px;
+            height: 45px;
+            border: 1px dashed #ccc;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            color: #bbb;
+            background: var(--white);
+            transform: translate(-50%, -50%);
+            z-index: 5;
+            box-sizing: border-box;
+        }
+
+        .stół-prezydencki .krzesło {
+            border-radius: 6px;
+            position: relative;
+            transform: none;
+            left: auto !important;
+            top: auto !important;
+        }
+
+        .stół-prezydencki .miejsce-kontener {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .krzesło.occupied {
+            border: 1px solid var(--primary);
+            color: white;
         }
 
         .gość { 
-            background: var(--dark); color: white; padding: 3px 8px; 
-            border-radius: 12px; font-size: 10px; cursor: grab;
-            display: flex; align-items: center; gap: 5px;
+            background: var(--dark);
+            color: white;
+            padding: 2px 6px; 
+            border-radius: 10px;
+            font-size: 9px;
+            cursor: grab;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            width: 90%;
+            height: 90%;
+            overflow: hidden;
         }
 
-        .del-guest {
-            background: none; border: none; color: #ff7675; cursor: pointer;
-            padding: 0; font-size: 14px; line-height: 1; font-weight: bold;
-            display: none;
+        .gość-list-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--dark);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 8px;
+            margin-bottom: 5px;
+            font-size: 12px;
         }
-        #lista-unassigned .del-guest { display: inline-block; }
 
-        #lista-unassigned { flex: 1; border: 1px dashed #ccc; border-radius: 8px; padding: 10px; margin-top: 10px; overflow-y: auto; }
-        .label { font-size: 11px; color: #aaa; text-transform: uppercase; letter-spacing: 1px; font-weight: 600; margin-bottom: 2px; display: block; }
-        .reset-btn { background: #95a5a6; font-size: 10px; margin-top: 10px; }
+        .btn-remove-guest {
+            background: none;
+            border: none;
+            color: #ff7675;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 14px;
+            padding: 0;
+        }
+
+        #lista-unassigned {
+            flex: 1;
+            border: 1px dashed #ccc;
+            border-radius: 8px;
+            padding: 10px;
+            margin-top: 10px;
+            overflow-y: auto;
+        }
+        
+        .label {
+            font-size: 11px;
+            color: #aaa;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+            margin-bottom: 2px;
+            display: block;
+        }
+
+        .reset-btn {
+            background: #95a5a6;
+            font-size: 10px;
+            margin-top: 10px;
+        }
     </style>
 </head>
 <body>
 
 <header>
     <h1>Domi & Miki Wedding <span style="font-weight: 300;">♥</span></h1>
-    <div class="label">Projekt Sali Weselnej</div>
 </header>
 
 <div class="main-container">
     <div id="toolbar">
         <div class="input-group">
             <span class="label">Nowy Gość</span>
-            <input type="text" id="nameInput" placeholder="Imię i Nazwisko / Para">
-            
+            <input type="text" id="nameInput" placeholder="Imię i Nazwisko">
             <span class="label">Liczba osób</span>
             <input type="number" id="countInput" value="1" min="1">
-            
             <button onclick="addGuest()">Dodaj do listy</button>
         </div>
+
+
+
         <hr style="width:100%; border: 0; border-top: 1px solid #eee;">
+
         <div class="input-group">
             <span class="label">Dodaj Stół</span>
-            <button class="alt" onclick="createTable('prez2')">Stół Pary Młodej</button>
+            <button class="alt" onclick="createTable('prez2')">Stół Młodych</button>
             <button class="alt" onclick="createTable('round')">Stół Okrągły</button>
         </div>
-        <button class="reset-btn" onclick="clearPlan()">Wyczyść cały plan</button>
+
+        <button class="pdf-btn" onclick="exportToPDF()">Pobierz Plan (PDF)</button>
+        <button class="reset-btn" onclick="clearPlan()">Zresetuj plan</button>
     </div>
 
-    <div id="sala"></div>
+    <div id="sala-wrapper">
+        <div id="sala"></div>
+    </div>
 
     <div id="panel-gosci">
         <div class="summary-container">
@@ -198,12 +362,13 @@
                 <div class="summary-count" id="totalCount">0</div>
             </div>
             <div class="summary-box">
-                <div class="summary-label">Na liście</div>
+                <div class="summary-label">W kolejce</div>
                 <div class="summary-count" id="listCount">0</div>
             </div>
         </div>
-        <span class="label">Lista Gości (do usadzenia)</span>
-        <div id="lista-unassigned" ondrop="dropGuest(event)" ondragover="allowDrop(event)"></div>
+
+        <span class="label">Lista do usadzenia</span>
+        <div id="lista-unassigned" ondrop="dropToUnassigned(event)" ondragover="allowDrop(event)"></div>
     </div>
 </div>
 
@@ -211,215 +376,286 @@
     let activeTable = null;
     let offset = { x: 0, y: 0 };
 
-    function updateCounters() {
-        let salaTotal = 0;
-        let listaTotal = 0;
+    function exportToPDF() {
+        const sala = document.getElementById('sala');
+        sala.classList.add('pdf-mode');
 
-        // Licznik na sali
+        const opt = {
+            margin: 0,
+            filename: 'Plan_Sali.pdf',
+            image: { type: 'jpeg', quality: 0.98 },
+            html2canvas: { scale: 2, useCORS: true, scrollY: 0 },
+            jsPDF: { unit: 'mm', format: 'a3', orientation: 'portrait' }
+        };
+
+        html2pdf().set(opt).from(sala).save().then(() => {
+            sala.classList.remove('pdf-mode');
+        });
+    }
+
+    function updateCounters() {
+        let salaTotal = 0, listaTotal = 0;
+
         document.querySelectorAll('#sala .gość').forEach(g => {
-            salaTotal += parseInt(g.getAttribute('data-count')) || 0;
+            salaTotal += parseInt(g.dataset.count) || 0;
         });
 
-        // Licznik na liście
-        document.querySelectorAll('#lista-unassigned .gość').forEach(g => {
-            listaTotal += parseInt(g.getAttribute('data-count')) || 0;
+        document.querySelectorAll('#lista-unassigned .gość-list-item').forEach(g => {
+            listaTotal += parseInt(g.dataset.count) || 0;
         });
 
         document.getElementById('totalCount').innerText = salaTotal;
         document.getElementById('listCount').innerText = listaTotal;
     }
 
-    function reindexTables() {
-        const roundTables = document.querySelectorAll('.stół-okrągły');
-        roundTables.forEach((table, index) => {
-            table.setAttribute('data-number', index + 1);
-        });
-        savePlan();
-        updateCounters();
-    }
-
     function savePlan() {
         const tables = [];
+
         document.querySelectorAll('.stół').forEach(t => {
-            const guests = [];
-            t.querySelectorAll('.gość').forEach(g => {
-                guests.push({ id: g.id, name: g.getAttribute('data-pure-name'), count: g.getAttribute('data-count') });
+            const seatsData = [];
+
+            t.querySelectorAll('.krzesło').forEach((s, idx) => {
+                const g = s.querySelector('.gość');
+                seatsData.push(g ? {
+                    id: g.id,
+                    name: g.dataset.pureName,
+                    count: g.dataset.count
+                } : null);
             });
+
             tables.push({
                 id: t.id,
                 type: t.classList.contains('stół-okrągły') ? 'round' : 'prez',
-                left: t.style.left, top: t.style.top,
-                guests: guests
+                left: t.style.left,
+                top: t.style.top,
+                seats: seatsData
             });
         });
 
         const unassigned = [];
-        document.querySelectorAll('#lista-unassigned .gość').forEach(g => {
-            unassigned.push({ id: g.id, name: g.getAttribute('data-pure-name'), count: g.getAttribute('data-count') });
+        document.querySelectorAll('#lista-unassigned .gość-list-item').forEach(g => {
+            unassigned.push({
+                id: g.id,
+                name: g.dataset.pureName,
+                count: g.dataset.count
+            });
         });
 
-        localStorage.setItem('wedding_plan_domi_miki_v5', JSON.stringify({ tables, unassigned }));
+        localStorage.setItem('wedding_v9', JSON.stringify({ tables, unassigned }));
     }
 
     function loadPlan() {
-        const saved = localStorage.getItem('wedding_plan_domi_miki_v5');
+        const saved = localStorage.getItem('wedding_v9');
         if (!saved) {
             createTable('prez2');
             return;
         }
+
         const data = JSON.parse(saved);
         document.getElementById('sala').innerHTML = '';
         document.getElementById('lista-unassigned').innerHTML = '';
 
         data.tables.forEach(t => createTable(t.type, t));
         data.unassigned.forEach(g => addGuest(g.name, g.count, g.id, true));
-        reindexTables();
-    }
 
-    function clearPlan() {
-        if(confirm("Czy na pewno wyczyścić plan?")) {
-            localStorage.removeItem('wedding_plan_domi_miki_v5');
-            location.reload();
-        }
-    }
-
-    function allowDrop(ev) { ev.preventDefault(); }
-    function dragGuest(ev) { ev.dataTransfer.setData("guestId", ev.target.id); }
-
-    function dropGuest(ev) {
-        ev.preventDefault();
-        const guestId = ev.dataTransfer.getData("guestId");
-        let target = ev.target;
-        while (target && !target.classList.contains('miejsce') && target.id !== 'lista-unassigned' && !target.classList.contains('stół')) {
-            target = target.parentElement;
-        }
-        
-        const guestEl = document.getElementById(guestId);
-        if (target && target.classList.contains('stół')) {
-            target.querySelector('.miejsce').appendChild(guestEl);
-        } else if (target) {
-            target.appendChild(guestEl);
-        }
-        
-        savePlan();
         updateCounters();
     }
 
-    function deleteGuest(id) {
-        const guest = document.getElementById(id);
-        if(guest) {
-            guest.remove();
+    function allowDrop(ev) {
+        ev.preventDefault();
+    }
+
+    function dragGuest(ev) {
+        ev.dataTransfer.setData("guestId", ev.target.id);
+    }
+
+    function dropToSeat(ev) {
+        ev.preventDefault();
+
+        const guestId = ev.dataTransfer.getData("guestId");
+        let guestEl = document.getElementById(guestId);
+        let seat = ev.target.closest('.krzesło');
+
+        if (seat && !seat.classList.contains('occupied')) {
+            if (guestEl.classList.contains('gość-list-item')) {
+                const pureName = guestEl.dataset.pureName;
+                const count = guestEl.dataset.count;
+                guestEl.remove();
+
+                guestEl = document.createElement('div');
+                guestEl.className = 'gość';
+                guestEl.id = guestId;
+                guestEl.draggable = true;
+                guestEl.ondragstart = dragGuest;
+                guestEl.dataset.count = count;
+                guestEl.dataset.pureName = pureName;
+                guestEl.innerHTML = `<span>${pureName}</span>`;
+            }
+
+            if (guestEl.parentElement && guestEl.parentElement.classList.contains('krzesło')) {
+                const oldSeat = guestEl.parentElement;
+                oldSeat.classList.remove('occupied');
+                oldSeat.innerText = parseInt(oldSeat.dataset.idx) + 1;
+            }
+
+            seat.innerHTML = "";
+            seat.appendChild(guestEl);
+            seat.classList.add('occupied');
+
             savePlan();
             updateCounters();
         }
     }
 
+    function dropToUnassigned(ev) {
+        ev.preventDefault();
+
+        const guestId = ev.dataTransfer.getData("guestId");
+        const guestEl = document.getElementById(guestId);
+
+        if (guestEl && guestEl.parentElement.classList.contains('krzesło')) {
+            const name = guestEl.dataset.pureName;
+            const count = guestEl.dataset.count;
+            const oldSeat = guestEl.parentElement;
+
+            oldSeat.classList.remove('occupied');
+            oldSeat.innerText = parseInt(oldSeat.dataset.idx) + 1;
+            guestEl.remove();
+
+            addGuest(name, count, guestId);
+        }
+    }
+
     function addGuest(name = null, count = null, existingId = null, isLoading = false) {
-        const nameInput = document.getElementById('nameInput');
-        const countInput = document.getElementById('countInput');
-        
-        const valName = name || nameInput.value;
-        const valCount = count || countInput.value || 1;
+        const nameIn = document.getElementById('nameInput');
+        const countIn = document.getElementById('countInput');
+
+        const valName = name || nameIn.value;
+        const valCount = count || countIn.value || 1;
 
         if (!valName) return;
 
-        const id = existingId || 'guest-' + Math.random().toString(36).substr(2, 9);
+        const id = existingId || 'g-' + Math.random().toString(36).substr(2, 9);
+
         const g = document.createElement('div');
-        g.className = 'gość'; 
-        g.id = id; 
-        g.draggable = true; 
+        g.className = 'gość-list-item';
+        g.id = id;
+        g.draggable = true;
         g.ondragstart = dragGuest;
-        g.setAttribute('data-count', valCount);
-        g.setAttribute('data-pure-name', valName);
-        
-        g.innerHTML = `
-            <span>${valName} (${valCount})</span>
-            <button class="del-guest" onclick="deleteGuest('${id}')">×</button>
-        `;
+        g.dataset.count = valCount;
+        g.dataset.pureName = valName;
+        g.innerHTML = `<span>${valName}</span> <button class="btn-remove-guest" onclick="this.parentElement.remove(); savePlan(); updateCounters();">✕</button>`;
 
         document.getElementById('lista-unassigned').appendChild(g);
-        
-        if(!isLoading) { 
-            nameInput.value = ''; 
-            countInput.value = '1';
-            savePlan(); 
+
+        if (!isLoading) {
+            nameIn.value = '';
+            savePlan();
             updateCounters();
         }
     }
 
     function createTable(type, data = null) {
         const table = document.createElement('div');
-        table.id = data ? data.id : 'table-' + Date.now();
+        table.id = data ? data.id : 't-' + Date.now();
         table.className = 'stół ' + (type === 'round' ? 'stół-okrągły' : 'stół-prezydencki');
-        table.style.left = data ? data.left : '50px';
-        table.style.top = data ? data.top : '50px';
+        table.style.left = data ? data.left : '100px';
+        table.style.top = data ? data.top : '100px';
 
-        table.innerHTML = `
-            <div class="stół-header">
-                <input class="stół-title" value="">
-                <button class="btn-del" onclick="removeTable('${table.id}')">✕</button>
-            </div>
-            <div class="miejsce" ondrop="dropGuest(event)" ondragover="allowDrop(event)"></div>
-        `;
+        const delBtn = document.createElement('button');
+        delBtn.className = 'btn-del';
+        delBtn.innerHTML = '✕';
+        delBtn.onclick = () => { 
+            table.querySelectorAll('.gość').forEach(g => addGuest(g.dataset.pureName, g.dataset.count, g.id));
+            table.remove();
+            savePlan();
+            updateCounters();
+        };
+        table.appendChild(delBtn);
 
+        const kontener = document.createElement('div');
+        kontener.className = 'miejsce-kontener';
+
+        const numSeats = type === 'round' ? 10 : 8;
+
+        for (let i = 0; i < numSeats; i++) {
+            const seat = document.createElement('div');
+            seat.className = 'krzesło';
+            seat.dataset.idx = i;
+            seat.innerText = i + 1;
+            seat.ondrop = dropToSeat;
+            seat.ondragover = allowDrop;
+
+            if (type === 'round') {
+                const tableSize = 240;
+                const center = tableSize / 2;
+                const radius = 92;
+                const angle = ((i * 360 / numSeats) - 90) * Math.PI / 180;
+
+                seat.style.left = `${center + radius * Math.cos(angle)}px`;
+                seat.style.top = `${center + radius * Math.sin(angle)}px`;
+            }
+
+            kontener.appendChild(seat);
+
+            if (data && data.seats && data.seats[i]) {
+                const sData = data.seats[i];
+                const g = document.createElement('div');
+                g.className = 'gość';
+                g.id = sData.id;
+                g.draggable = true;
+                g.ondragstart = dragGuest;
+                g.dataset.count = sData.count;
+                g.dataset.pureName = sData.name;
+                g.innerHTML = `<span>${sData.name}</span>`;
+                seat.innerHTML = "";
+                seat.appendChild(g);
+                seat.classList.add('occupied');
+            }
+        }
+
+        table.appendChild(kontener);
         table.addEventListener('mousedown', startDragging);
         document.getElementById('sala').appendChild(table);
-
-        if (data && data.guests) {
-            data.guests.forEach(g => {
-                const guestEl = document.createElement('div');
-                guestEl.className = 'gość'; 
-                guestEl.id = g.id; 
-                guestEl.draggable = true;
-                guestEl.ondragstart = dragGuest; 
-                guestEl.setAttribute('data-count', g.count);
-                guestEl.setAttribute('data-pure-name', g.name);
-                guestEl.innerHTML = `
-                    <span>${g.name} (${g.count})</span>
-                    <button class="del-guest" onclick="deleteGuest('${g.id}')">×</button>
-                `;
-                table.querySelector('.miejsce').appendChild(guestEl);
-            });
-        }
-        
-        reindexTables();
     }
 
     function startDragging(e) {
-        if (e.target.tagName === 'INPUT' || e.target.tagName === 'BUTTON') return;
+        if (e.target.closest('.gość') || e.target.closest('.krzesło') || e.target.tagName === 'BUTTON') return;
+
         activeTable = this;
         const rect = activeTable.getBoundingClientRect();
-        const salaRect = document.getElementById('sala').getBoundingClientRect();
-        offset.x = e.clientX - rect.left; offset.y = e.clientY - rect.top;
-        document.addEventListener('mousemove', dragTable);
-        document.addEventListener('mouseup', stopDragging);
+        offset.x = e.clientX - rect.left;
+        offset.y = e.clientY - rect.top;
+
+        document.onmousemove = dragTable;
+        document.onmouseup = () => {
+            activeTable = null;
+            document.onmousemove = null;
+            savePlan();
+        };
     }
 
     function dragTable(e) {
         if (!activeTable) return;
-        const salaRect = document.getElementById('sala').getBoundingClientRect();
-        let newX = e.clientX - salaRect.left - offset.x;
-        let newY = e.clientY - salaRect.top - offset.y;
-        newX = Math.max(0, Math.min(newX, salaRect.width - activeTable.offsetWidth));
-        newY = Math.max(0, Math.min(newY, salaRect.height - activeTable.offsetHeight));
-        activeTable.style.left = newX + 'px'; activeTable.style.top = newY + 'px';
+
+        const sala = document.getElementById('sala').getBoundingClientRect();
+        const wrapper = document.getElementById('sala-wrapper');
+
+        let x = e.clientX - sala.left - offset.x + wrapper.scrollLeft;
+        let y = e.clientY - sala.top - offset.y + wrapper.scrollTop;
+
+        x = Math.max(0, Math.min(x, 1400 - activeTable.offsetWidth));
+        y = Math.max(0, Math.min(y, 2000 - activeTable.offsetHeight));
+
+        activeTable.style.left = x + 'px';
+        activeTable.style.top = y + 'px';
     }
 
-    function stopDragging() {
-        if (activeTable) savePlan();
-        activeTable = null;
-        document.removeEventListener('mousemove', dragTable);
-        document.removeEventListener('mouseup', stopDragging);
-        updateCounters();
-    }
-
-    function removeTable(id) {
-        const table = document.getElementById(id);
-        const guests = table.querySelector('.miejsce').children;
-        const unassigned = document.getElementById('lista-unassigned');
-        while (guests.length > 0) unassigned.appendChild(guests[0]);
-        table.remove();
-        reindexTables();
+    function clearPlan() {
+        if (confirm("Czyścić?")) {
+            localStorage.removeItem('wedding_v9');
+            location.reload();
+        }
     }
 
     window.onload = loadPlan;
