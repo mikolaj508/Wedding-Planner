@@ -73,21 +73,26 @@
         }
 
         .input-group { display: flex; flex-direction: column; gap: 8px; }
-        
         input { padding: 10px; border: 1px solid #ddd; border-radius: 6px; font-family: inherit; }
-        
         button { padding: 10px; cursor: pointer; background: var(--primary); color: white; border: none; border-radius: 6px; transition: 0.2s; font-family: inherit; }
         button:hover { opacity: 0.9; }
         button.alt { background: var(--secondary); color: var(--dark); border: 1px solid var(--primary); font-size: 13px; }
 
+        .summary-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
         .summary-box {
             background: var(--secondary);
-            padding: 10px;
+            padding: 8px;
             border-radius: 8px;
-            margin-bottom: 10px;
             text-align: center;
         }
-        .summary-count { font-size: 20px; font-weight: bold; color: var(--dark); }
+        .summary-count { font-size: 18px; font-weight: bold; color: var(--dark); }
+        .summary-label { font-size: 9px; color: var(--primary); text-transform: uppercase; font-weight: 700; }
 
         .stół { 
             position: absolute; 
@@ -187,9 +192,15 @@
     <div id="sala"></div>
 
     <div id="panel-gosci">
-        <div class="summary-box">
-            <span class="label" style="color: var(--dark)">Gości na sali</span>
-            <div class="summary-count" id="totalCount">0</div>
+        <div class="summary-container">
+            <div class="summary-box">
+                <div class="summary-label">Na sali</div>
+                <div class="summary-count" id="totalCount">0</div>
+            </div>
+            <div class="summary-box">
+                <div class="summary-label">Na liście</div>
+                <div class="summary-count" id="listCount">0</div>
+            </div>
         </div>
         <span class="label">Lista Gości (do usadzenia)</span>
         <div id="lista-unassigned" ondrop="dropGuest(event)" ondragover="allowDrop(event)"></div>
@@ -200,12 +211,22 @@
     let activeTable = null;
     let offset = { x: 0, y: 0 };
 
-    function updateGuestCounter() {
-        let total = 0;
+    function updateCounters() {
+        let salaTotal = 0;
+        let listaTotal = 0;
+
+        // Licznik na sali
         document.querySelectorAll('#sala .gość').forEach(g => {
-            total += parseInt(g.getAttribute('data-count')) || 0;
+            salaTotal += parseInt(g.getAttribute('data-count')) || 0;
         });
-        document.getElementById('totalCount').innerText = total;
+
+        // Licznik na liście
+        document.querySelectorAll('#lista-unassigned .gość').forEach(g => {
+            listaTotal += parseInt(g.getAttribute('data-count')) || 0;
+        });
+
+        document.getElementById('totalCount').innerText = salaTotal;
+        document.getElementById('listCount').innerText = listaTotal;
     }
 
     function reindexTables() {
@@ -214,7 +235,7 @@
             table.setAttribute('data-number', index + 1);
         });
         savePlan();
-        updateGuestCounter();
+        updateCounters();
     }
 
     function savePlan() {
@@ -237,11 +258,11 @@
             unassigned.push({ id: g.id, name: g.getAttribute('data-pure-name'), count: g.getAttribute('data-count') });
         });
 
-        localStorage.setItem('wedding_plan_domi_miki_v4', JSON.stringify({ tables, unassigned }));
+        localStorage.setItem('wedding_plan_domi_miki_v5', JSON.stringify({ tables, unassigned }));
     }
 
     function loadPlan() {
-        const saved = localStorage.getItem('wedding_plan_domi_miki_v4');
+        const saved = localStorage.getItem('wedding_plan_domi_miki_v5');
         if (!saved) {
             createTable('prez2');
             return;
@@ -257,7 +278,7 @@
 
     function clearPlan() {
         if(confirm("Czy na pewno wyczyścić plan?")) {
-            localStorage.removeItem('wedding_plan_domi_miki_v4');
+            localStorage.removeItem('wedding_plan_domi_miki_v5');
             location.reload();
         }
     }
@@ -281,7 +302,7 @@
         }
         
         savePlan();
-        updateGuestCounter();
+        updateCounters();
     }
 
     function deleteGuest(id) {
@@ -289,7 +310,7 @@
         if(guest) {
             guest.remove();
             savePlan();
-            updateGuestCounter();
+            updateCounters();
         }
     }
 
@@ -322,7 +343,7 @@
             nameInput.value = ''; 
             countInput.value = '1';
             savePlan(); 
-            updateGuestCounter();
+            updateCounters();
         }
     }
 
@@ -389,7 +410,7 @@
         activeTable = null;
         document.removeEventListener('mousemove', dragTable);
         document.removeEventListener('mouseup', stopDragging);
-        updateGuestCounter();
+        updateCounters();
     }
 
     function removeTable(id) {
